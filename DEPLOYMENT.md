@@ -21,3 +21,7 @@ O GitHub Pages não executa a API de IA. O modo de conversa e professor é local
 - Windows: abrir no Chrome, Edge ou Firefox atualizado.
 
 Câmera e microfone dependem de permissões do navegador. A leitura em voz alta utiliza as vozes do sistema. Reconhecimento de fala no iOS pode não ser oferecido pela API web; nesse caso, use o Ditado do teclado do iPhone/iPad. O modo offline depende de cache prévio e não garante funcionamento das bibliotecas externas sem internet.
+
+## Fluxo de anexos
+
+Use **Anexar arquivo** na tela principal. Depois da leitura do formato, escolha Ler, Resumir, Editar, Converter ou, para PDF, separar páginas, juntar PDFs, compactar ou regravar. A compressão forte transforma as páginas em imagens e perde a seleção/cópia do texto; guarde o original.
