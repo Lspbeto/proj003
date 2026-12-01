@@ -204,7 +204,7 @@ window.alfredoOpenPdfFile=async selectedFile=>{
     return true;
   }catch(error){console.error(error);addMessage("assistant","Não consegui abrir este PDF. Verifique se não está protegido por senha ou danificado e tente novamente.");return false;}
 };
-$("pdfInput").addEventListener("change",async e=>{await window.alfredoOpenPdfFile(e.target.files[0]);e.target.value="";});
+// O anexo universal é tratado por universal-file.js em todos os modos.
 window.alfredoSummarizeDocument=()=>{
   if(!state.documentText){addMessage("assistant","Primeiro anexe um PDF ou documento com texto para resumir.");return;}
   setMode("teacher");
