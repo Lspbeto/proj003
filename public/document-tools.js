@@ -62,7 +62,7 @@
  overlayCanvas.addEventListener("pointerdown",e=>{
   if(!visualPdf)return;const mode=$("pdfToolMode").value,p=canvasPoint(e),color=$("pdfToolColor").value,size=Number($("pdfToolSize").value),dpr=overlayCanvas.width/overlayCanvas.clientWidth;
   drawing=true;lastPoint=p;overlayCanvas.setPointerCapture(e.pointerId);
-  if(mode==="text"){const value=$("pdfToolText").value.trim();if(!value){visualStatus("Digite o texto no campo Texto antes de tocar na página.",true);drawing=false;return;}vctx.save();vctx.setTransform(dpr,0,0,dpr,0,0);vctx.globalCompositeOperation="source-over";vctx.fillStyle=color;vctx.font=Math.max(12,size*3)+"px Arial";const lines=value.split("\\n");lines.forEach((line,i)=>vctx.fillText(line,p.x,p.y+i*Math.max(14,size*3+3)));vctx.restore();storeVisualLayer();drawing=false;return;}
+  if(mode==="text"){const value=$("pdfToolText").value.trim();if(!value){visualStatus("Digite o texto no campo Texto antes de tocar na página.",true);drawing=false;return;}vctx.save();vctx.setTransform(dpr,0,0,dpr,0,0);vctx.globalCompositeOperation="source-over";vctx.fillStyle=color;vctx.font=Math.max(12,size*3)+"px Arial";const lines=value.split(/\r?\n/);lines.forEach((line,i)=>vctx.fillText(line,p.x,p.y+i*Math.max(14,size*3+3)));vctx.restore();storeVisualLayer();drawing=false;return;}
   vctx.save();vctx.setTransform(dpr,0,0,dpr,0,0);vctx.lineCap="round";vctx.lineJoin="round";vctx.lineWidth=size;vctx.strokeStyle=color;vctx.globalCompositeOperation=mode==="eraser"?"destination-out":"source-over";vctx.globalAlpha=mode==="highlight"?0.28:1;vctx.beginPath();vctx.moveTo(p.x,p.y);vctx.lineTo(p.x+0.1,p.y+0.1);vctx.stroke();vctx.restore();
  });
  overlayCanvas.addEventListener("pointermove",e=>{
