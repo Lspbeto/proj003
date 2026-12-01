@@ -260,3 +260,15 @@ body.pdf-loaded .pdf-tools-hint{display:none}
 /* Diferencia a seleção do PDF para leitura e os arquivos destinados à edição. */
 .file-purpose-label{display:inline-flex;align-items:center;gap:7px;margin:7px 0;padding:9px 12px;border:1px solid #cbdcf3;border-radius:9px;background:#f4f8ff;color:#244c7c;font-size:12px;font-weight:750;cursor:pointer}
 .file-selection-note{margin:4px 0 8px!important;color:#64748b;font-size:11px!important;overflow-wrap:anywhere}
+
+/* Fluxo único após anexar um arquivo */
+.attach-main{grid-column:1/-1;font-weight:800;font-size:15px;min-height:52px!important}
+.file-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.file-action-grid button{min-height:48px;text-align:left;justify-content:flex-start;padding:10px 12px}
+.file-extra{margin:10px 0;padding:12px;border:1px solid #d9e4f2;border-radius:10px;background:#f8fbff;display:flex;flex-direction:column;gap:9px}
+.file-extra.hidden{display:none!important}
+.file-extra input[type=file]{width:100%;font-size:12px}
+.file-extra input[type=number],.file-extra select{padding:9px;border:1px solid #cbd7e6;border-radius:8px;background:white}
+.file-extra .inline-fields{display:flex;gap:8px}.file-extra .inline-fields label{flex:1}
+@media(max-width:430px){.file-action-grid{grid-template-columns:1fr}.file-action-grid button{min-height:44px}}
+body:not(.pdf-loaded) .file-action-grid .pdf-action{opacity:.45}
