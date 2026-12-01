@@ -183,15 +183,16 @@ async function sendMessage(text){
 $("composer").addEventListener("submit",e=>{e.preventDefault();sendMessage($("messageInput").value);});
 $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("composer").requestSubmit();}});
 
-$("pdfInput").addEventListener("change",async e=>{
-  const file=e.target.files[0];if(!file)return;
-  if(!window.pdfjsLib){addMessage("assistant","O leitor de PDF não carregou. Verifique a conexão com a internet e tente novamente.");return;}
+window.alfredoOpenPdfFile=async selectedFile=>{
+  if(!selectedFile)return false;
+  if(!window.pdfjsLib){addMessage("assistant","O leitor de PDF não carregou. Verifique a conexão com a internet e tente novamente.");return false;}
   try{
-    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pages=[];
+    addMessage("assistant","Abrindo "+selectedFile.name+" e extraindo o texto. Aguarde…");
+    const pdf=await pdfjsLib.getDocument({data:await selectedFile.arrayBuffer()}).promise;const pages=[];
     for(let i=1;i<=pdf.numPages;i++){
       const page=await pdf.getPage(i);const content=await page.getTextContent();let pageText=content.items.map(x=>x.str).join(" ").trim();
       if(!pageText&&window.Tesseract){
-        addMessage("assistant","A página "+i+" é digitalizada. Tentando reconhecer o texto (OCR); aguarde.");
+        addMessage("assistant","A página "+i+" parece digitalizada. Tentando reconhecer o texto por OCR…");
         const viewport=page.getViewport({scale:1.25}),canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
         await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
         const result=await Tesseract.recognize(canvas,"por");pageText=result.data.text||"[Não foi possível reconhecer esta página.]";
@@ -199,10 +200,16 @@ $("pdfInput").addEventListener("change",async e=>{
       }else if(!pageText)pageText="[Página sem texto selecionável. Use OCR nas ferramentas de documentos.]";
       pages.push("\n[Página "+i+"]\n"+pageText);
     }
-    showDocument(file.name,pages.join("\n"),true);
-  }catch(error){console.error(error);addMessage("assistant","Não consegui abrir este PDF. Verifique se não está protegido por senha ou danificado e tente novamente.");}
-  e.target.value="";
-});
+    showDocument(selectedFile.name,pages.join("\n"),true);
+    return true;
+  }catch(error){console.error(error);addMessage("assistant","Não consegui abrir este PDF. Verifique se não está protegido por senha ou danificado e tente novamente.");return false;}
+};
+$("pdfInput").addEventListener("change",async e=>{await window.alfredoOpenPdfFile(e.target.files[0]);e.target.value="";});
+window.alfredoSummarizeDocument=()=>{
+  if(!state.documentText){addMessage("assistant","Primeiro anexe um PDF ou documento com texto para resumir.");return;}
+  setMode("teacher");
+  addMessage("assistant",summarizeDocument());
+};
 $("removeDocument").addEventListener("click",()=>{state.documentText="";state.readingText="";document.body.classList.remove("pdf-loaded");try{localStorage.removeItem("alfredo-last-document-is-pdf");}catch(_){}$("documentPanel").classList.add("hidden");$("reader").classList.add("hidden");stopReading();});
 $("pasteTextBtn").addEventListener("click",()=>$("textDialog").showModal());
 $("copyDocumentText")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(state.documentText||"");addMessage("assistant","Texto do PDF copiado para a área de transferência.");}catch(_){addMessage("assistant","Não foi possível copiar automaticamente. Selecione o texto e use a opção Copiar do aparelho.");}});
