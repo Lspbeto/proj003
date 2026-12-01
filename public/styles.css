@@ -42,3 +42,29 @@ input,textarea,select{font-size:16px}
 .reader-speed{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#34445b}
 .reader-speed select{max-width:190px;padding:8px 10px;border:1px solid #cbd7e6;border-radius:9px;background:white;color:#1d3555;font:inherit}
 @media(max-width:430px){.reader-speed{width:100%;justify-content:space-between}.reader-speed select{flex:1;max-width:62%}}
+
+
+/* Interface compacta: ações frequentes em destaque e ferramentas secundárias agrupadas */
+.main-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.main-actions>*{min-width:0;text-align:center;display:flex;align-items:center;justify-content:center}
+.main-actions .main-action{min-height:44px}
+.more-actions{margin-top:7px;border:1px solid #e1e8f1;border-radius:11px;background:#fbfcfe}
+.more-actions summary{cursor:pointer;list-style:none;padding:10px 12px;font-size:12px;font-weight:700;color:#46617f}
+.more-actions summary::-webkit-details-marker{display:none}
+.more-actions summary:after{content:"＋";float:right;font-size:15px}
+.more-actions[open] summary:after{content:"−"}
+.more-actions-content{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 10px 10px}
+.more-actions-content span{font-size:11px;color:#8290a3}
+.always-reader-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.always-reader-controls .speed{margin:0;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#34445b}
+.quick-reader-buttons{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+@media(max-width:430px){
+ .main-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .main-actions .main-action{font-size:11px;padding:9px 5px;min-height:44px}
+ .always-reader-controls{align-items:stretch}
+ .always-reader-controls .speed{width:100%;justify-content:space-between}
+ .always-reader-controls .speed select{flex:1;max-width:60%}
+ .quick-reader-buttons{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .quick-reader-buttons button{padding:9px 4px!important}
+}
+@media(max-width:340px){.main-actions .main-action{font-size:10px}}
