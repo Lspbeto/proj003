@@ -151,6 +151,26 @@ $("webSearchBtn").addEventListener("click",()=>{
 
 // Leitura em blocos: melhora a estabilidade em documentos longos no celular.
 let speechQueue=[],speechIndex=0,speechPaused=false;
+let screenWakeLock=null,readingActive=false,wakeLockNoticeShown=false;
+async function requestScreenWakeLock(){
+  if(!readingActive||document.visibilityState!=="visible")return;
+  if(!("wakeLock" in navigator)){
+    if(!wakeLockNoticeShown){addMessage("assistant","Este navegador não oferece bloqueio de tela pelo Alfredo. Para a tela não apagar, ajuste temporariamente o bloqueio automático nas configurações do celular.");wakeLockNoticeShown=true;}
+    return;
+  }
+  try{
+    if(screenWakeLock&&!screenWakeLock.released)return;
+    screenWakeLock=await navigator.wakeLock.request("screen");
+    screenWakeLock.addEventListener("release",()=>{screenWakeLock=null;});
+  }catch(error){
+    screenWakeLock=null;
+    if(!wakeLockNoticeShown){addMessage("assistant","Não consegui manter a tela acesa. Verifique a economia de bateria ou o bloqueio automático do celular.");wakeLockNoticeShown=true;}
+  }
+}
+async function releaseScreenWakeLock(){
+  const lock=screenWakeLock;screenWakeLock=null;
+  if(lock&&!lock.released){try{await lock.release();}catch(_){}}
+}
 function updateMediaPlayback(state){
   try{if("mediaSession"in navigator)navigator.mediaSession.playbackState=state;}catch(_){}
 }
@@ -164,7 +184,7 @@ function setupMediaControls(){
   }catch(_){}
 }
 function speakNext(){
-  if(speechPaused||speechIndex>=speechQueue.length){if(speechIndex>=speechQueue.length)updateMediaPlayback("none");return;}
+  if(speechPaused||speechIndex>=speechQueue.length){if(speechIndex>=speechQueue.length){readingActive=false;updateMediaPlayback("none");releaseScreenWakeLock();}return;}
   const u=new SpeechSynthesisUtterance(speechQueue[speechIndex++]);
   u.lang="pt-BR";u.rate=Number($("speedSelect").value||1);
   const voices=speechSynthesis.getVoices();
@@ -177,24 +197,26 @@ function speakNext(){
 }
 function startReadingFrom(text){
  if(!("speechSynthesis"in window)){addMessage("assistant","A leitura em voz alta não está disponível neste navegador.");return;}
- speechSynthesis.cancel();speechQueue=String(text).match(/[\s\S]{1,900}/g)||[String(text)];;speechIndex=0;speechPaused=false;setupMediaControls();speakNext();
+ speechSynthesis.cancel();speechQueue=String(text).match(/[\\s\\S]{1,900}/g)||[String(text)];speechIndex=0;speechPaused=false;readingActive=true;wakeLockNoticeShown=false;requestScreenWakeLock();setupMediaControls();speakNext();
 }
 function stopReading(){
  if("speechSynthesis"in window)speechSynthesis.cancel();
- speechQueue=[];speechIndex=0;speechPaused=false;updateMediaPlayback("none");
+ speechQueue=[];speechIndex=0;speechPaused=false;readingActive=false;releaseScreenWakeLock();updateMediaPlayback("none");
 }
 $("readButton").addEventListener("click",()=>{
   if(!state.readingText){addMessage("assistant","Primeiro abra um PDF ou cole um texto.");return;}
   startReadingFrom(state.readingText);
 });
 $("pauseButton").addEventListener("click",()=>{
-  if("speechSynthesis"in window&&speechSynthesis.speaking){speechPaused=true;speechSynthesis.pause();updateMediaPlayback("paused");}
+  if("speechSynthesis"in window&&speechSynthesis.speaking){speechPaused=true;speechSynthesis.pause();releaseScreenWakeLock();updateMediaPlayback("paused");}
 });
 $("stopButton").addEventListener("click",stopReading);
 document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&readingActive&&!speechPaused)requestScreenWakeLock();
   if(document.visibilityState==="visible"&&speechPaused===false&&"speechSynthesis"in window&&speechSynthesis.paused){
     speechSynthesis.resume();updateMediaPlayback("playing");
   }
+  if(document.visibilityState!=="visible"&&screenWakeLock)releaseScreenWakeLock();
 });
 setupMediaControls();
 setInterval(()=>{if(document.visibilityState==="visible"&&speechPaused===false&&"speechSynthesis"in window&&speechSynthesis.speaking&&speechSynthesis.paused){speechSynthesis.resume();}},4000);
