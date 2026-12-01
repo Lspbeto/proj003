@@ -78,9 +78,64 @@ function findRelevant(query){
   return chunks.map((chunk,index)=>({chunk,index,score:words.reduce((n,w)=>n+(normalize(chunk).includes(w)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
 }
 function summarizeDocument(){
-  const paragraphs=state.documentText.split(/\n+/).map(x=>x.trim()).filter(x=>x.length>70);
-  if(!paragraphs.length)return state.documentText.slice(0,1800);
-  return paragraphs.slice(0,6).map((p,i)=>(i+1)+". "+p.slice(0,380)).join("\n\n");
+  const fullText=String(state.documentText||"").replace(/\r/g,"").trim();
+  if(!fullText)return "Nenhum conteúdo foi carregado para resumir.";
+
+  // Divide o documento inteiro em blocos menores, sem descartar o final.
+  // O processamento é local e funciona também sem servidor.
+  const paragraphs=fullText.split(/\n+/).map(line=>line.trim()).filter(Boolean);
+  const blocks=[];
+  let current="",currentPage="";
+  const maxBlock=5200;
+  for(const paragraph of paragraphs){
+    const pageMatch=paragraph.match(/^\[Página\s+(\d+)\]/i);
+    if(pageMatch)currentPage="Página "+pageMatch[1];
+    let remaining=paragraph;
+    while(remaining.length){
+      const room=maxBlock-current.length;
+      if(room<=0){blocks.push({text:current,page:currentPage});current="";continue;}
+      const piece=remaining.slice(0,room);
+      current+=(current?"\n":"")+piece;
+      remaining=remaining.slice(piece.length);
+      if(current.length>=maxBlock){blocks.push({text:current,page:currentPage});current="";}
+    }
+    if(current.length>maxBlock*0.72){blocks.push({text:current,page:currentPage});current="";}
+  }
+  if(current.trim())blocks.push({text:current,page:currentPage});
+  if(!blocks.length)return fullText.slice(0,2500);
+
+  const stop=new Set(("a o as os um uma uns umas de da do das dos em no na nos nas por para com sem sob sobre entre e ou mas que se sua seu suas seus ao aos à às é ser foi são era foram como mais menos muito muita muitos muitas também já não sim isso esse essa estes estas aquele aquela onde quando qual quais quem porque portanto assim até após antes durante cada todo toda todos todas pode podem deve devem ter tem há".split(/\s+/)));
+  function sentencesOf(value){
+    return (value.match(/[^.!?]+[.!?]+[\]})"']*|[^.!?]+$/g)||[value]).map(x=>x.trim()).filter(x=>x.length>35);
+  }
+  function rankSentences(value){
+    const sentences=sentencesOf(value);
+    if(!sentences.length)return [];
+    const freq=Object.create(null);
+    for(const sentence of sentences){
+      const words=sentence.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[a-z0-9]{3,}/g)||[];
+      for(const word of words)if(!stop.has(word))freq[word]=(freq[word]||0)+1;
+    }
+    const scored=sentences.map((sentence,index)=>{
+      const words=sentence.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[a-z0-9]{3,}/g)||[];
+      const useful=words.filter(word=>!stop.has(word));
+      const score=useful.reduce((sum,word)=>sum+1/Math.sqrt(freq[word]||1),0)/(Math.sqrt(Math.max(1,words.length)));
+      return {sentence,index,score:score*(index===0?1.12:1)};
+    });
+    const wanted=Math.min(4,Math.max(2,Math.ceil(sentences.length*0.22)));
+    return scored.sort((a,b)=>b.score-a.score).slice(0,wanted).sort((a,b)=>a.index-b.index).map(x=>x.sentence);
+  }
+
+  const summaries=blocks.map((block,index)=>{
+    const lines=block.text.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    const heading=lines.find(line=>line.length<100&&(/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9 .:_-]{5,}$/.test(line)||/^\d+(\.\d+)*\s+/.test(line)));
+    const keySentences=rankSentences(block.text);
+    const label=block.page||("Parte "+(index+1));
+    const headingText=heading?" — "+heading.replace(/^\[Página\s+\d+\]\s*/i,""):"";
+    return "### "+label+headingText+"\n"+(keySentences.length?keySentences.map(sentence=>"• "+sentence).join("\n"):"• "+block.text.slice(0,500));
+  });
+  const header="RESUMO GERAL DO DOCUMENTO\nConteúdo percorrido: "+fullText.length.toLocaleString("pt-BR")+" caracteres • "+blocks.length+" partes analisadas.\n\n";
+  return header+summaries.join("\n\n");
 }
 function answerFromDocument(question){
   const hits=findRelevant(question);
@@ -95,7 +150,7 @@ async function sendMessage(text){
     if(!state.documentText){addMessage("assistant","No modo Professor, abra um PDF ou cole um texto. Depois posso resumir, explicar e fazer perguntas.");return;}
     if(state.professorQuestion && /^(proxima pergunta|outra pergunta|pergunta seguinte)$/.test(lower)){state.professorQuestion=null;}
     else if(state.professorQuestion){const expected=normalize(state.professorQuestion);const words=normalize(content).split(/[\s]+/).filter(w=>w.length>3);const hits=words.filter(w=>expected.includes(w));state.professorQuestion=null;addMessage("assistant",hits.length>2?"Boa resposta! Você identificou ideias do texto. Tente explicar também por que são importantes. Escreva próxima pergunta para continuar.":"Vamos melhorar sua resposta. Volte ao trecho e explique a ideia central com suas palavras. Você pode escrever explicar para rever o conteúdo.");return;}
-    if(/resumo|resumir|resuma|síntese/i.test(content)){addMessage("assistant","Resumo do material:\\n\\n"+summarizeDocument());return;}
+    if(/resumo|resumir|resuma|síntese/i.test(content)){addMessage("assistant",summarizeDocument());return;}
     if(/pergunta|perguntas|quiz|exercício|próxima/i.test(content)){const ps=state.documentText.split(/\n+/).map(x=>x.trim()).filter(x=>x.length>90);if(!ps.length){addMessage("assistant","Não encontrei texto suficiente para criar uma pergunta.");return;}const part=ps[state.quiz++%ps.length];state.professorQuestion=part;addMessage("assistant","Pergunta: qual é a ideia mais importante deste trecho? Explique com suas palavras.\\n\\nTrecho para estudar:\\n"+part.slice(0,1200));return;}
     const hits=findRelevant(content);const source=hits.length?hits.map(x=>x.chunk.trim()).join("\\n\\n"):summarizeDocument();addMessage("assistant","Vamos estudar por partes.\\n\\nIdeia principal:\\n"+source.slice(0,1800)+"\\n\\nExplicação simples: observe os conceitos centrais e como eles se relacionam. Se uma palavra ou parte ficou difícil, pergunte sobre ela.\\n\\nPara praticar, escreva: próxima pergunta.");return;
   }
@@ -106,7 +161,7 @@ async function sendMessage(text){
   }
   if(/^(https?:\/\/)/i.test(content)){window.open(content,"_blank","noopener");addMessage("assistant","Abri o endereço em outra aba. Se quiser que eu examine o conteúdo, copie o texto da página e cole aqui.");return;}
   if(state.documentText){
-    if(/\b(resumo|resumir|resuma|sintese|sintetize)\b/.test(lower)){addMessage("assistant","Resumo inicial baseado no começo e nos parágrafos do documento:\n\n"+summarizeDocument());return;}
+    if(/\b(resumo|resumir|resuma|sintese|sintetize)\b/.test(lower)){addMessage("assistant",summarizeDocument());return;}
     if(/\b(quiz|exercicio|exercicios|questoes|perguntas|estudar|estudo)\b/.test(lower)){
       const hits=findRelevant("conceito objetivo definição importância processo");const base=hits.length?hits[0].chunk:state.documentText.slice(0,900);
       addMessage("assistant","Vamos estudar com o documento aberto. Leia este trecho:\n\n"+base+"\n\nPergunta: explique com suas palavras qual é a ideia principal desse trecho. Escreva sua resposta e eu ajudo a comparar com o texto.");return;
