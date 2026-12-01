@@ -255,3 +255,8 @@ body.pdf-loaded .pdf-tools-hint{display:none}
 .mode-options.hidden{display:none!important}
 .mode-options .mode{width:100%;min-height:42px;text-align:left;padding:9px 12px;border:1px solid #e1e8f1;border-radius:8px;background:#fff;color:#304761;font:inherit;cursor:pointer}
 .mode-options .mode.active{border-color:#6e9bd2;background:#edf4fd;font-weight:800}
+
+
+/* Diferencia a seleção do PDF para leitura e os arquivos destinados à edição. */
+.file-purpose-label{display:inline-flex;align-items:center;gap:7px;margin:7px 0;padding:9px 12px;border:1px solid #cbdcf3;border-radius:9px;background:#f4f8ff;color:#244c7c;font-size:12px;font-weight:750;cursor:pointer}
+.file-selection-note{margin:4px 0 8px!important;color:#64748b;font-size:11px!important;overflow-wrap:anywhere}
