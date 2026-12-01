@@ -66,7 +66,7 @@ function showDocument(name,text){
   $("readerText").textContent=text.slice(0,50000);
   $("pageInfo").textContent=text.length>50000?"Prévia dos primeiros 50 mil caracteres":"Texto extraído";
   addMessage("assistant","Documento carregado! Agora posso localizar partes do texto, montar um resumo inicial, responder com trechos encontrados e ajudar com perguntas de estudo. Para ouvir, use “Ler em voz alta”.");
-  try{localStorage.setItem("alfredo-last-document-text",text.slice(0,100000));localStorage.setItem("alfredo-last-document-name",name);}catch(_){}
+  try{localStorage.setItem("alfredo-last-document-text",text);localStorage.setItem("alfredo-last-document-name",name);}catch(_){}
 }
 window.alfredoLoadText=(text,name="Texto editado")=>showDocument(name,text);
 function normalize(s){return s.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ");}
@@ -190,7 +190,7 @@ $("pdfInput").addEventListener("change",async e=>{
       }else if(!pageText)pageText="[Página sem texto selecionável. Use OCR nas ferramentas de documentos.]";
       pages.push("\n[Página "+i+"]\n"+pageText);
     }
-    showDocument(file.name,pages.join("\n").slice(0,250000));
+    showDocument(file.name,pages.join("\n"));
   }catch(error){console.error(error);addMessage("assistant","Não consegui abrir este PDF. Verifique se não está protegido por senha ou danificado e tente novamente.");}
   e.target.value="";
 });
