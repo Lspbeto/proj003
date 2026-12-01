@@ -192,3 +192,53 @@ body.pdf-loaded #openDocumentTools{align-items:center;justify-content:center}
 .reader-head{align-items:center;gap:8px;flex-wrap:wrap}
 .reader-head #pageInfo{margin-left:auto}
 .reader-head .pdf-only-action{flex-shrink:0}
+
+
+/* Orientação visual para facilitar a descoberta dos recursos atualizados. */
+.mode-strip-label{
+ margin:8px 0 2px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ color:#526783;
+ font-size:10px;
+ font-weight:800;
+ letter-spacing:.8px;
+}
+.mode-strip-label span{
+ font-size:10px;
+ font-weight:500;
+ letter-spacing:0;
+ color:#718096;
+}
+.mode-tabs{
+ display:flex!important;
+ width:100%;
+ overflow-x:auto!important;
+ flex-wrap:nowrap!important;
+ border:1px solid #d9e4f2;
+ border-radius:13px;
+ background:#f7faff;
+ padding:7px!important;
+ gap:8px!important;
+}
+.mode-tabs .mode{
+ flex:0 0 118px!important;
+ min-height:46px;
+ border-radius:10px;
+}
+.mode-tabs .mode.active{
+ box-shadow:inset 0 0 0 1px #6e9bd2;
+}
+.pdf-tools-hint{
+ margin:5px 0 8px;
+ padding:8px 10px;
+ border-left:3px solid #6b94c7;
+ background:#f4f8fd;
+ color:#526783;
+ font-size:11px;
+ line-height:1.45;
+ border-radius:0 8px 8px 0;
+}
+body.pdf-loaded .pdf-tools-hint{display:none}
