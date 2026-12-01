@@ -24,3 +24,5 @@ jobs:
         run: node --check public/app.js
       - name: Verificar ferramentas de documentos
         run: node --check public/document-tools.js
+      - name: Verificar fluxo de anexos
+        run: node --check public/universal-file.js
