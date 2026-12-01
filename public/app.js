@@ -2,8 +2,20 @@ const $ = id => document.getElementById(id);
 const state = { mode:"assistant", documentText:"", readingText:"", messages:[], quiz:0, professorQuestion:null };
 const HISTORY_KEY="alfredo-chat-v2";
 const SPEECH_RATE_KEY="alfredo-speech-rate";
-try{const savedRate=localStorage.getItem(SPEECH_RATE_KEY);if(savedRate&&["0.7","0.85","1","1.2","1.5"].includes(savedRate))$("speedSelect").value=savedRate;}catch(_){}
-$("speedSelect").addEventListener("change",()=>{try{localStorage.setItem(SPEECH_RATE_KEY,$("speedSelect").value);}catch(_){};if(speechQueue.length&&("speechSynthesis"in window)&&speechSynthesis.speaking){const wasPaused=speechSynthesis.paused;speechSynthesis.cancel();speechIndex=Math.max(0,speechIndex-1);if(!wasPaused)speakNext();}});
+try{const savedRate=localStorage.getItem(SPEECH_RATE_KEY);if(savedRate&&["0.7","0.85","1","1.2","1.5"].includes(savedRate)){$("speedSelect").value=savedRate;$("readerSpeedSelect").value=savedRate;}}catch(_){}
+function applySpeechRate(value){
+  $("speedSelect").value=value;
+  const readerSpeed=$("readerSpeedSelect");
+  if(readerSpeed)readerSpeed.value=value;
+  try{localStorage.setItem(SPEECH_RATE_KEY,value);}catch(_){}
+  if(speechQueue.length&&("speechSynthesis"in window)&&speechSynthesis.speaking){
+    const wasPaused=speechSynthesis.paused;
+    speechSynthesis.cancel();speechIndex=Math.max(0,speechIndex-1);
+    if(!wasPaused)speakNext();
+  }
+}
+$("speedSelect").addEventListener("change",()=>applySpeechRate($("speedSelect").value));
+$("readerSpeedSelect").addEventListener("change",()=>applySpeechRate($("readerSpeedSelect").value));
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
 function addMessage(role,content,save=true,timestamp=new Date().toISOString()){
