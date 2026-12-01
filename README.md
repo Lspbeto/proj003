@@ -56,3 +56,13 @@ O site é responsivo e funciona nos navegadores atuais de Windows, Android e iOS
 - iPhone/iPad: Safari atualizado; para instalar, use Compartilhar → Adicionar à Tela de Início. Downloads podem abrir uma prévia; use Compartilhar → Salvar em Arquivos.
 
 Recursos como microfone, câmera e reconhecimento de fala dependem das permissões e APIs disponíveis no navegador. No iOS, o botão de voz orienta a usar o Ditado do teclado quando o reconhecimento de fala do site não estiver disponível. Leitura em voz alta usa a voz do sistema.
+
+## Fluxo de trabalho com anexos
+
+A tela inicial oferece um único botão **Anexar arquivo**. Após selecionar PDF, DOCX, XLSX/XLS, CSV, TXT ou imagem, Alfredo identifica o tipo e apresenta as operações possíveis:
+- Ler em voz alta e resumir/explicar o conteúdo.
+- Abrir texto extraído no editor.
+- Converter formatos suportados.
+- Em PDF: separar intervalo de páginas, mesclar com outros PDFs, regravar e criar versão compactada por rasterização.
+
+A compactação forte de PDF transforma cada página em imagem: pode reduzir o tamanho, mas deixa o texto não selecionável e pode diminuir a nitidez. O PDF regravado sem rasterização mantém o texto, mas não garante redução de tamanho.
