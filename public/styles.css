@@ -160,3 +160,35 @@ body[data-mode="reading"] .reader-text{
     height:50vh;
   }
 }
+
+
+/* Modos em faixa horizontal rolável, adequada para toque no celular. */
+.mode-tabs{
+ display:flex;
+ gap:8px;
+ overflow-x:auto;
+ overflow-y:hidden;
+ white-space:nowrap;
+ padding:3px 2px 8px;
+ scroll-snap-type:x mandatory;
+ -webkit-overflow-scrolling:touch;
+ scrollbar-width:thin;
+}
+.mode-tabs .mode{
+ flex:0 0 auto;
+ min-width:118px;
+ scroll-snap-align:start;
+}
+.mode-tabs::-webkit-scrollbar{height:5px}
+.mode-tabs::-webkit-scrollbar-thumb{background:#b8c8dc;border-radius:8px}
+
+/* Ferramentas de manipulação só aparecem depois que um PDF é carregado. */
+#pasteTextBtn,#openDocumentTools,.pdf-only-action{display:none!important}
+body.pdf-loaded #pasteTextBtn,
+body.pdf-loaded #openDocumentTools,
+body.pdf-loaded .pdf-only-action{display:flex!important}
+body.pdf-loaded #pasteTextBtn,
+body.pdf-loaded #openDocumentTools{align-items:center;justify-content:center}
+.reader-head{align-items:center;gap:8px;flex-wrap:wrap}
+.reader-head #pageInfo{margin-left:auto}
+.reader-head .pdf-only-action{flex-shrink:0}
