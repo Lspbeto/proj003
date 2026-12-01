@@ -262,7 +262,15 @@ function speakNext(){
 }
 function startReadingFrom(text){
  if(!("speechSynthesis"in window)){addMessage("assistant","A leitura em voz alta não está disponível neste navegador.");return;}
- speechSynthesis.cancel();speechQueue=String(text).match(/[\s\S]{1,900}/g)||[String(text)];speechIndex=0;speechPaused=false;readingActive=true;wakeLockNoticeShown=false;requestScreenWakeLock();setupMediaControls();speakNext();
+ const source=String(text??"").replace(/\\r\\n?/g,"\\n").trim();
+ if(!source){addMessage("assistant","Não encontrei texto para ler neste documento. Verifique se o PDF permite selecionar e copiar o texto.");return;}
+ speechSynthesis.cancel();
+ speechQueue=[];
+ for(let offset=0;offset<source.length;offset+=700){speechQueue.push(source.slice(offset,offset+700));}
+ speechIndex=0;speechPaused=false;readingActive=true;wakeLockNoticeShown=false;requestScreenWakeLock();setupMediaControls();
+ // Aguarda as vozes do navegador quando ainda não foram carregadas.
+ const voices=speechSynthesis.getVoices();
+ if(voices.length){speakNext();}else{let started=false;const begin=()=>{if(started)return;started=true;speechSynthesis.removeEventListener("voiceschanged",begin);speakNext();};speechSynthesis.addEventListener("voiceschanged",begin);setTimeout(begin,1200);}
 }
 function stopReading(){
  if("speechSynthesis"in window)speechSynthesis.cancel();
