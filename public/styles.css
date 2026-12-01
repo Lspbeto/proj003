@@ -36,3 +36,9 @@ input,textarea,select{font-size:16px}
 }
 @media(max-width:380px){.tools{grid-template-columns:1fr}.mode{font-size:12px}.chat-toolbar{gap:6px;flex-wrap:wrap}}
 \n/* Controles de leitura sempre visíveis, mesmo antes de abrir um documento. */\n.always-reader-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0 2px;padding:10px 12px;border:1px solid #dce4ef;border-radius:12px;background:#f7faff}.always-reader-controls .speed{display:flex;align-items:center;gap:8px;margin:0;font-size:12px;font-weight:700;color:#34445b}.always-reader-controls select{max-width:190px;padding:8px 10px;border:1px solid #cbd7e6;border-radius:9px;background:white;color:#1d3555;font:inherit}.background-reading-note{font-size:10px;color:#718096}@media(max-width:430px){.always-reader-controls{align-items:flex-start}.always-reader-controls .speed{width:100%;justify-content:space-between}.always-reader-controls select{flex:1;max-width:62%}.background-reading-note{line-height:1.4}}\n
+
+/* Controle de velocidade também dentro do leitor de PDF */
+.reader-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.reader-speed{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#34445b}
+.reader-speed select{max-width:190px;padding:8px 10px;border:1px solid #cbd7e6;border-radius:9px;background:white;color:#1d3555;font:inherit}
+@media(max-width:430px){.reader-speed{width:100%;justify-content:space-between}.reader-speed select{flex:1;max-width:62%}}
