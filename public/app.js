@@ -262,7 +262,7 @@ function speakNext(){
 }
 function startReadingFrom(text){
  if(!("speechSynthesis"in window)){addMessage("assistant","A leitura em voz alta não está disponível neste navegador.");return;}
- const source=String(text??"").replace(/\\r\\n?/g,"\\n").trim();
+ const source=String(text??"").replace(/\r\n?/g,"\n").trim();
  if(!source){addMessage("assistant","Não encontrei texto para ler neste documento. Verifique se o PDF permite selecionar e copiar o texto.");return;}
  speechSynthesis.cancel();
  speechQueue=[];
