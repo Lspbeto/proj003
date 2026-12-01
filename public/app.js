@@ -58,8 +58,10 @@ function setMode(mode){
 }
 document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
 
-function showDocument(name,text){
+function showDocument(name,text,isPdf=false){
   state.documentText=text;state.readingText=text;
+  document.body.classList.toggle("pdf-loaded",Boolean(isPdf));
+  try{localStorage.setItem("alfredo-last-document-is-pdf",isPdf?"1":"0");}catch(_){}
   $("documentName").textContent=name;
   $("documentInfo").textContent=text.length.toLocaleString("pt-BR")+" caracteres extraídos. Processamento local no navegador.";
   $("documentPanel").classList.remove("hidden");$("reader").classList.remove("hidden");
@@ -190,12 +192,13 @@ $("pdfInput").addEventListener("change",async e=>{
       }else if(!pageText)pageText="[Página sem texto selecionável. Use OCR nas ferramentas de documentos.]";
       pages.push("\n[Página "+i+"]\n"+pageText);
     }
-    showDocument(file.name,pages.join("\n"));
+    showDocument(file.name,pages.join("\n"),true);
   }catch(error){console.error(error);addMessage("assistant","Não consegui abrir este PDF. Verifique se não está protegido por senha ou danificado e tente novamente.");}
   e.target.value="";
 });
-$("removeDocument").addEventListener("click",()=>{state.documentText="";state.readingText="";$("documentPanel").classList.add("hidden");$("reader").classList.add("hidden");stopReading();});
+$("removeDocument").addEventListener("click",()=>{state.documentText="";state.readingText="";document.body.classList.remove("pdf-loaded");try{localStorage.removeItem("alfredo-last-document-is-pdf");}catch(_){}$("documentPanel").classList.add("hidden");$("reader").classList.add("hidden");stopReading();});
 $("pasteTextBtn").addEventListener("click",()=>$("textDialog").showModal());
+$("copyDocumentText")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(state.documentText||"");addMessage("assistant","Texto do PDF copiado para a área de transferência.");}catch(_){addMessage("assistant","Não foi possível copiar automaticamente. Selecione o texto e use a opção Copiar do aparelho.");}});
 $("loadText").addEventListener("click",e=>{const text=$("pastedText").value.trim();if(!text){e.preventDefault();return;}showDocument("Texto colado",text);$("pastedText").value="";});
 $("webSearchBtn").addEventListener("click",()=>{
   const q=$("messageInput").value.trim();
@@ -280,7 +283,7 @@ if(Recognition){const recognition=new Recognition();recognition.lang="pt-BR";rec
 else $("micButton").addEventListener("click",()=>{addMessage("assistant","Este navegador não oferece reconhecimento de voz integrado ao site. No iPhone e iPad, toque no campo de mensagem e use o microfone do teclado (Ditado). No Windows ou Android, você também pode usar o ditado do teclado ou do sistema.");$("messageInput").focus();});
 $("statusText").textContent="Modo independente • dados locais";document.querySelector(".status").classList.add("online");
 restoreHistory();setMode("assistant");
-try{const savedText=localStorage.getItem("alfredo-last-document-text"),savedName=localStorage.getItem("alfredo-last-document-name");if(savedText){state.documentText=savedText;state.readingText=savedText;$("documentName").textContent=savedName||"Documento anterior";$("documentInfo").textContent=savedText.length.toLocaleString("pt-BR")+" caracteres recuperados do armazenamento deste navegador.";$("documentPanel").classList.remove("hidden");$("reader").classList.remove("hidden");$("readerText").textContent=savedText.slice(0,50000);$("pageInfo").textContent="Documento recuperado";}}catch(_){}
+try{const savedText=localStorage.getItem("alfredo-last-document-text"),savedName=localStorage.getItem("alfredo-last-document-name");if(savedText){state.documentText=savedText;state.readingText=savedText;document.body.classList.toggle("pdf-loaded",localStorage.getItem("alfredo-last-document-is-pdf")==="1");$("documentName").textContent=savedName||"Documento anterior";$("documentInfo").textContent=savedText.length.toLocaleString("pt-BR")+" caracteres recuperados do armazenamento deste navegador.";$("documentPanel").classList.remove("hidden");$("reader").classList.remove("hidden");$("readerText").textContent=savedText.slice(0,50000);$("pageInfo").textContent="Documento recuperado";}}catch(_){}
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 
