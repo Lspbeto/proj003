@@ -103,7 +103,7 @@ main{padding:10px 16px;gap:0}
 .hint,footer{display:none}
 body[data-mode="reading"] main{padding-top:6px}
 body[data-mode="reading"] .welcome,
-body[data-mode="reading"] .main-actions,
+
 body[data-mode="reading"] .more-actions,
 body[data-mode="reading"] .chat-toolbar,
 body[data-mode="reading"] .chat,
