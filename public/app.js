@@ -262,7 +262,7 @@ function speakNext(){
 }
 function startReadingFrom(text){
  if(!("speechSynthesis"in window)){addMessage("assistant","A leitura em voz alta não está disponível neste navegador.");return;}
- speechSynthesis.cancel();speechQueue=String(text).match(/[\\s\\S]{1,900}/g)||[String(text)];speechIndex=0;speechPaused=false;readingActive=true;wakeLockNoticeShown=false;requestScreenWakeLock();setupMediaControls();speakNext();
+ speechSynthesis.cancel();speechQueue=String(text).match(/[\s\S]{1,900}/g)||[String(text)];speechIndex=0;speechPaused=false;readingActive=true;wakeLockNoticeShown=false;requestScreenWakeLock();setupMediaControls();speakNext();
 }
 function stopReading(){
  if("speechSynthesis"in window)speechSynthesis.cancel();
