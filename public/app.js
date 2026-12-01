@@ -3,7 +3,7 @@ const state = { mode:"assistant", documentText:"", readingText:"", messages:[], 
 const HISTORY_KEY="alfredo-chat-v2";
 const SPEECH_RATE_KEY="alfredo-speech-rate";
 try{const savedRate=localStorage.getItem(SPEECH_RATE_KEY);if(savedRate&&["0.7","0.85","1","1.2","1.5"].includes(savedRate))$("speedSelect").value=savedRate;}catch(_){}
-$("speedSelect").addEventListener("change",()=>{try{localStorage.setItem(SPEECH_RATE_KEY,$("speedSelect").value);}catch(_){}});
+$("speedSelect").addEventListener("change",()=>{try{localStorage.setItem(SPEECH_RATE_KEY,$("speedSelect").value);}catch(_){};if(speechQueue.length&&("speechSynthesis"in window)&&speechSynthesis.speaking){const wasPaused=speechSynthesis.paused;speechSynthesis.cancel();speechIndex=Math.max(0,speechIndex-1);if(!wasPaused)speakNext();}});
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
 function addMessage(role,content,save=true,timestamp=new Date().toISOString()){
@@ -126,7 +126,7 @@ $("pdfInput").addEventListener("change",async e=>{
   }catch(error){console.error(error);addMessage("assistant","Não consegui abrir este PDF. Verifique se não está protegido por senha ou danificado e tente novamente.");}
   e.target.value="";
 });
-$("removeDocument").addEventListener("click",()=>{state.documentText="";state.readingText="";$("documentPanel").classList.add("hidden");$("reader").classList.add("hidden");if("speechSynthesis"in window)speechSynthesis.cancel();});
+$("removeDocument").addEventListener("click",()=>{state.documentText="";state.readingText="";$("documentPanel").classList.add("hidden");$("reader").classList.add("hidden");stopReading();});
 $("pasteTextBtn").addEventListener("click",()=>$("textDialog").showModal());
 $("loadText").addEventListener("click",e=>{const text=$("pastedText").value.trim();if(!text){e.preventDefault();return;}showDocument("Texto colado",text);$("pastedText").value="";});
 $("webSearchBtn").addEventListener("click",()=>{
@@ -136,21 +136,55 @@ $("webSearchBtn").addEventListener("click",()=>{
   sendMessage(q);
 });
 
-// Divide textos longos em blocos para reduzir interrupções comuns na leitura de textos extensos no celular.
-let speechQueue=[],speechIndex=0;
+// Leitura em blocos: melhora a estabilidade em documentos longos no celular.
+let speechQueue=[],speechIndex=0,speechPaused=false;
+function updateMediaPlayback(state){
+  try{if("mediaSession"in navigator)navigator.mediaSession.playbackState=state;}catch(_){}
+}
+function setupMediaControls(){
+  if(!("mediaSession"in navigator))return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:"Alfredo — leitura em voz alta",artist:"Leitor de documentos",album:"Alfredo"});
+    navigator.mediaSession.setActionHandler("play",()=>{speechPaused=false;if("speechSynthesis"in window)speechSynthesis.resume();updateMediaPlayback("playing");});
+    navigator.mediaSession.setActionHandler("pause",()=>{speechPaused=true;if("speechSynthesis"in window)speechSynthesis.pause();updateMediaPlayback("paused");});
+    navigator.mediaSession.setActionHandler("stop",()=>stopReading());
+  }catch(_){}
+}
 function speakNext(){
-  if(speechIndex>=speechQueue.length)return;
-  const u=new SpeechSynthesisUtterance(speechQueue[speechIndex++]);u.lang="pt-BR";u.rate=Number($("speedSelect").value);
-  const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()==="pt-br")||voices.find(v=>v.lang.toLowerCase().startsWith("pt"));if(voice)u.voice=voice;
-  u.onend=speakNext;u.onerror=()=>{if(speechIndex<speechQueue.length)speakNext();};speechSynthesis.speak(u);
+  if(speechPaused||speechIndex>=speechQueue.length){if(speechIndex>=speechQueue.length)updateMediaPlayback("none");return;}
+  const u=new SpeechSynthesisUtterance(speechQueue[speechIndex++]);
+  u.lang="pt-BR";u.rate=Number($("speedSelect").value||1);
+  const voices=speechSynthesis.getVoices();
+  const voice=voices.find(v=>v.lang.toLowerCase()==="pt-br")||voices.find(v=>v.lang.toLowerCase().startsWith("pt"));
+  if(voice)u.voice=voice;
+  u.onstart=()=>updateMediaPlayback("playing");
+  u.onend=()=>{if(!speechPaused)speakNext();};
+  u.onerror=()=>{if(!speechPaused&&speechIndex<speechQueue.length)speakNext();else updateMediaPlayback("none");};
+  speechSynthesis.speak(u);
+}
+function startReadingFrom(text){
+ if(!("speechSynthesis"in window)){addMessage("assistant","A leitura em voz alta não está disponível neste navegador.");return;}
+ speechSynthesis.cancel();speechQueue=String(text).match(/[\\s\\S]{1,1200}(?:\\s|$)/g)||[String(text)];speechIndex=0;speechPaused=false;setupMediaControls();speakNext();
+}
+function stopReading(){
+ if("speechSynthesis"in window)speechSynthesis.cancel();
+ speechQueue=[];speechIndex=0;speechPaused=false;updateMediaPlayback("none");
 }
 $("readButton").addEventListener("click",()=>{
   if(!state.readingText){addMessage("assistant","Primeiro abra um PDF ou cole um texto.");return;}
-  if(!("speechSynthesis"in window)){addMessage("assistant","Este navegador não oferece leitura em voz alta.");return;}
-  speechSynthesis.cancel();speechQueue=state.readingText.match(/[\s\S]{1,2200}(?:\s|$)/g)||[state.readingText];speechIndex=0;speakNext();
+  startReadingFrom(state.readingText);
 });
-$("pauseButton").addEventListener("click",()=>{if("speechSynthesis"in window&&speechSynthesis.speaking)speechSynthesis.pause();});
-$("stopButton").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel();speechQueue=[];speechIndex=0;});
+$("pauseButton").addEventListener("click",()=>{
+  if("speechSynthesis"in window&&speechSynthesis.speaking){speechPaused=true;speechSynthesis.pause();updateMediaPlayback("paused");}
+});
+$("stopButton").addEventListener("click",stopReading);
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&speechPaused===false&&"speechSynthesis"in window&&speechSynthesis.paused){
+    speechSynthesis.resume();updateMediaPlayback("playing");
+  }
+});
+setupMediaControls();
+setInterval(()=>{if(document.visibilityState==="visible"&&speechPaused===false&&"speechSynthesis"in window&&speechSynthesis.speaking&&speechSynthesis.paused){speechSynthesis.resume();}},4000);
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(Recognition){const recognition=new Recognition();recognition.lang="pt-BR";recognition.interimResults=false;recognition.onresult=e=>{$("messageInput").value=e.results[0][0].transcript;$("composer").requestSubmit();};recognition.onerror=e=>{const messages={"not-allowed":"Permita o microfone nas configurações do navegador.","audio-capture":"Não encontrei um microfone disponível.","no-speech":"Não detectei fala. Tente novamente.","network":"O reconhecimento de voz precisa de internet neste navegador."};addMessage("assistant",messages[e.error]||"O microfone foi interrompido. Você pode digitar ou usar o ditado do teclado.");$("micButton").classList.remove("listening");};recognition.onend=()=>$("micButton").classList.remove("listening");$("micButton").addEventListener("click",()=>{$("micButton").classList.add("listening");try{recognition.start();}catch(_){$("micButton").classList.remove("listening");addMessage("assistant","O microfone já está em uso. Aguarde e tente novamente.");}});}
 else $("micButton").addEventListener("click",()=>{addMessage("assistant","Este navegador não oferece reconhecimento de voz integrado ao site. No iPhone e iPad, toque no campo de mensagem e use o microfone do teclado (Ditado). No Windows ou Android, você também pode usar o ditado do teclado ou do sistema.");$("messageInput").focus();});
