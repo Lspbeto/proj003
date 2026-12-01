@@ -242,3 +242,13 @@ body.pdf-loaded #openDocumentTools{align-items:center;justify-content:center}
  border-radius:0 8px 8px 0;
 }
 body.pdf-loaded .pdf-tools-hint{display:none}
+
+
+/* Seletor compacto: apenas o modo ativo fica visível até o usuário abrir as opções. */
+.mode-tabs{display:block!important;position:relative;overflow:visible!important;padding:0!important;border:0!important;background:transparent!important;margin:5px 0 7px!important}
+.mode-current{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border:1px solid #b9cbe2;border-radius:11px;background:#f3f7fc;color:#203b5c;font:inherit;font-weight:800;text-align:left;cursor:pointer}
+.mode-current span{font-size:18px;color:#52749b}
+.mode-options{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px;padding:7px;border:1px solid #d9e4f2;border-radius:11px;background:#fff;box-shadow:0 5px 16px rgba(24,48,78,.10)}
+.mode-options.hidden{display:none!important}
+.mode-options .mode{width:100%;min-height:42px;text-align:left;padding:9px 12px;border:1px solid #e1e8f1;border-radius:8px;background:#fff;color:#304761;font:inherit;cursor:pointer}
+.mode-options .mode.active{border-color:#6e9bd2;background:#edf4fd;font-weight:800}
