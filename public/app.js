@@ -196,10 +196,6 @@ if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serv
 
 
 // ===== Leitura iniciada ao tocar em qualquer parágrafo =====
-function startReadingFrom(text){
- if(!("speechSynthesis"in window)){addMessage("assistant","A leitura em voz alta não está disponível neste navegador.");return;}
- speechSynthesis.cancel();speechQueue=String(text).match(/[\s\S]{1,1800}(?:\s|$)/g)||[String(text)];speechIndex=0;speakNext();
-}
 function makeReaderSelectable(){
  const oldShow=showDocument;
  showDocument=function(docName,docText){
