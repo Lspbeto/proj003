@@ -53,9 +53,16 @@ function clearHistory(){
 $("clearHistoryBtn").addEventListener("click",clearHistory);
 
 function setMode(mode){
-  state.mode=mode;document.body.dataset.mode=mode;document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+  state.mode=mode;document.body.dataset.mode=mode;
+  const labels={assistant:"💬 Conversar",teacher:"🎓 Professor",reading:"📖 Leitura"};
+  const current=$("currentModeButton");
+  if(current)current.innerHTML=labels[mode]+" <span aria-hidden=\"true\">▾</span>";
+  document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+  $("modeOptions").classList.add("hidden");
+  if(current)current.setAttribute("aria-expanded","false");
   $("hint").textContent=({assistant:"Conversa: pergunte sobre o documento aberto ou pesquise um assunto na web.",teacher:"Professor: abra um PDF ou cole um texto. Peça um resumo, explicação ou exercício sobre o material.",reading:"Leitura: abra um PDF ou cole um texto. Alfredo lê o conteúdo em voz alta."})[mode];
 }
+$("currentModeButton").addEventListener("click",()=>{const options=$("modeOptions"),open=options.classList.toggle("hidden")===false;$("currentModeButton").setAttribute("aria-expanded",String(open));});
 document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
 
 function showDocument(name,text,isPdf=false){
