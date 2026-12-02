@@ -34,7 +34,7 @@ function addMessage(role,content,save=true,timestamp=new Date().toISOString()){
   if(save){state.messages.push({role,content,timestamp});try{localStorage.setItem(HISTORY_KEY,JSON.stringify(state.messages.slice(-80)));}catch(_){}}
   // Mantem a pergunta mais recente e a resposta no topo da area rolavel.
   requestAnimationFrame(()=>messages.scrollTo({top:0,behavior:"smooth"}));
-  if(role==="assistant"){const listen=document.createElement("button");listen.type="button";listen.className="listen-message";listen.textContent="🔊 Ouvir resposta";listen.addEventListener("click",()=>speakText(content));body.append(listen);}
+  if(role==="assistant"){const listen=document.createElement("button");listen.type="button";listen.className="listen-message";listen.textContent="🔊 Ouvir resposta";listen.addEventListener("click",()=>speakText(content));body.append(listen);if(state.mode==="teacher"&&!/^Documento carregado/i.test(content)){requestAnimationFrame(()=>speakText(content));}}
   return bubble;
 }
 function speakText(text){startReadingFrom(text);}
@@ -54,16 +54,17 @@ $("clearHistoryBtn").addEventListener("click",clearHistory);
 
 function setMode(mode){
   state.mode=mode;document.body.dataset.mode=mode;
-  const labels={assistant:"💬 Conversar",teacher:"🎓 Professor",reading:"📖 Leitura"};
+  const labels={assistant:"💬 Conversa",teacher:"🎓 Professor",reading:"📖 Leitor"};
   const current=$("currentModeButton");
   if(current)current.innerHTML=labels[mode]+" <span aria-hidden=\"true\">▾</span>";
   document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
-  $("modeOptions").classList.add("hidden");
+  const options=$("modeOptions");if(options)options.classList.add("hidden");
   if(current)current.setAttribute("aria-expanded","false");
   $("hint").textContent=({assistant:"Conversa: pergunte sobre o documento aberto ou pesquise um assunto na web.",teacher:"Professor: abra um PDF ou cole um texto. Peça um resumo, explicação ou exercício sobre o material.",reading:"Leitura: abra um PDF ou cole um texto. Alfredo lê o conteúdo em voz alta."})[mode];
 }
-$("currentModeButton").addEventListener("click",()=>{const options=$("modeOptions"),open=options.classList.toggle("hidden")===false;$("currentModeButton").setAttribute("aria-expanded",String(open));});
-document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+if($("currentModeButton"))$("currentModeButton").addEventListener("click",()=>{const options=$("modeOptions"),open=options.classList.toggle("hidden")===false;$("currentModeButton").setAttribute("aria-expanded",String(open));});
+document.querySelectorAll(".mode[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+window.alfredoSetMode=setMode;
 
 function showDocument(name,text,isPdf=false){
   state.documentText=text;state.readingText=text;
@@ -313,8 +314,8 @@ if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serv
 // ===== Leitura iniciada ao tocar em qualquer parágrafo =====
 function makeReaderSelectable(){
  const oldShow=showDocument;
- showDocument=function(docName,docText){
-   oldShow(docName,docText);
+ showDocument=function(docName,docText,isPdf=false){
+   oldShow(docName,docText,isPdf);
    const target=$("readerText");target.innerHTML="";
    let offset=0;
    String(docText).split(/\n+/).forEach(raw=>{
