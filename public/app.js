@@ -274,7 +274,7 @@ function startReadingFrom(text){
  if(!source){addMessage("assistant","Não encontrei texto para ler neste documento. Verifique se o PDF permite selecionar e copiar o texto.");return;}
  speechSynthesis.cancel();
  speechQueue=[];
- for(let offset=0;offset<source.length;offset+=700){speechQueue.push(source.slice(offset,offset+700));}
+ const sentences=source.match(/[^.!?\n]+[.!?\n]*/g)||[source];let chunk="";for(const sentence of sentences){const part=sentence.trim();if(!part)continue;if((chunk+" "+part).trim().length>260&&chunk){speechQueue.push(chunk.trim());chunk=part;}else chunk+=(chunk?" ":"")+part;}if(chunk.trim())speechQueue.push(chunk.trim());
  speechIndex=0;speechPaused=false;readingActive=true;wakeLockNoticeShown=false;requestScreenWakeLock();setupMediaControls();
  // Aguarda as vozes do navegador quando ainda não foram carregadas.
  const voices=speechSynthesis.getVoices();
@@ -289,7 +289,9 @@ $("readButton").addEventListener("click",()=>{
   startReadingFrom(state.readingText);
 });
 $("pauseButton").addEventListener("click",()=>{
-  if(!("speechSynthesis"in window))return;\n  if(speechPaused||speechSynthesis.paused){speechPaused=false;speechSynthesis.resume();requestScreenWakeLock();updateMediaPlayback("playing");$("pauseButton").textContent="Ⅱ Pausar";}\n  else if(speechSynthesis.speaking){speechPaused=true;speechSynthesis.pause();releaseScreenWakeLock();updateMediaPlayback("paused");$("pauseButton").textContent="▶ Continuar";}
+  if(!("speechSynthesis"in window))return;
+  if(speechPaused||speechSynthesis.paused){speechPaused=false;speechSynthesis.resume();requestScreenWakeLock();updateMediaPlayback("playing");$("pauseButton").textContent="Ⅱ Pausar";}
+  else if(speechSynthesis.speaking){speechPaused=true;speechSynthesis.pause();releaseScreenWakeLock();updateMediaPlayback("paused");$("pauseButton").textContent="▶ Continuar";}
 });
 $("stopButton").addEventListener("click",stopReading);
 document.addEventListener("visibilitychange",()=>{
