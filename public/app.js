@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const state = { mode:"assistant", documentText:"", readingText:"", messages:[], quiz:0, professorQuestion:null };
+const state = { mode:"reading", documentText:"", readingText:"", messages:[], quiz:0, professorQuestion:null };
 const HISTORY_KEY="alfredo-chat-v2";
 const SPEECH_RATE_KEY="alfredo-speech-rate";
 try{const savedRate=localStorage.getItem(SPEECH_RATE_KEY);if(savedRate&&["0.7","0.85","1","1.2","1.5"].includes(savedRate)){$("speedSelect").value=savedRate;$("readerSpeedSelect").value=savedRate;}}catch(_){}
@@ -23,7 +23,7 @@ function addMessage(role,content,save=true,timestamp=new Date().toISOString()){
   const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=role==="assistant"?"A":"Você";
   const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=content;
   const details=document.createElement("time");details.className="message-time";
-  if(timestamp){const date=new Date(timestamp);details.dateTime=date.toISOString();details.textContent=date.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});}
+  if(timestamp){const date=new Date(timestamp);if(!Number.isNaN(date.getTime())){details.dateTime=date.toISOString();details.textContent=date.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});}else details.textContent="Data/hora não disponível";}
   else details.textContent="Data/hora não registrada";
   const body=document.createElement("div");body.className="message-body";body.append(bubble,details);
   node.append(avatar,body);
@@ -289,7 +289,7 @@ $("readButton").addEventListener("click",()=>{
   startReadingFrom(state.readingText);
 });
 $("pauseButton").addEventListener("click",()=>{
-  if("speechSynthesis"in window&&speechSynthesis.speaking){speechPaused=true;speechSynthesis.pause();releaseScreenWakeLock();updateMediaPlayback("paused");}
+  if(!("speechSynthesis"in window))return;\n  if(speechPaused||speechSynthesis.paused){speechPaused=false;speechSynthesis.resume();requestScreenWakeLock();updateMediaPlayback("playing");$("pauseButton").textContent="Ⅱ Pausar";}\n  else if(speechSynthesis.speaking){speechPaused=true;speechSynthesis.pause();releaseScreenWakeLock();updateMediaPlayback("paused");$("pauseButton").textContent="▶ Continuar";}
 });
 $("stopButton").addEventListener("click",stopReading);
 document.addEventListener("visibilitychange",()=>{
@@ -305,7 +305,7 @@ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(Recognition){const recognition=new Recognition();recognition.lang="pt-BR";recognition.interimResults=false;recognition.onresult=e=>{$("messageInput").value=e.results[0][0].transcript;$("composer").requestSubmit();};recognition.onerror=e=>{const messages={"not-allowed":"Permita o microfone nas configurações do navegador.","audio-capture":"Não encontrei um microfone disponível.","no-speech":"Não detectei fala. Tente novamente.","network":"O reconhecimento de voz precisa de internet neste navegador."};addMessage("assistant",messages[e.error]||"O microfone foi interrompido. Você pode digitar ou usar o ditado do teclado.");$("micButton").classList.remove("listening");};recognition.onend=()=>$("micButton").classList.remove("listening");$("micButton").addEventListener("click",()=>{$("micButton").classList.add("listening");try{recognition.start();}catch(_){$("micButton").classList.remove("listening");addMessage("assistant","O microfone já está em uso. Aguarde e tente novamente.");}});}
 else $("micButton").addEventListener("click",()=>{addMessage("assistant","Este navegador não oferece reconhecimento de voz integrado ao site. No iPhone e iPad, toque no campo de mensagem e use o microfone do teclado (Ditado). No Windows ou Android, você também pode usar o ditado do teclado ou do sistema.");$("messageInput").focus();});
 $("statusText").textContent="Modo independente • dados locais";document.querySelector(".status").classList.add("online");
-restoreHistory();setMode("assistant");
+restoreHistory();setMode("reading");
 try{const savedText=localStorage.getItem("alfredo-last-document-text"),savedName=localStorage.getItem("alfredo-last-document-name");if(savedText){state.documentText=savedText;state.readingText=savedText;document.body.classList.toggle("pdf-loaded",localStorage.getItem("alfredo-last-document-is-pdf")==="1");$("documentName").textContent=savedName||"Documento anterior";$("documentInfo").textContent=savedText.length.toLocaleString("pt-BR")+" caracteres recuperados do armazenamento deste navegador.";$("documentPanel").classList.remove("hidden");$("reader").classList.remove("hidden");$("readerText").textContent=savedText.slice(0,50000);$("pageInfo").textContent="Documento recuperado";}}catch(_){}
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
