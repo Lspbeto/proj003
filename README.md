@@ -66,3 +66,16 @@ A tela inicial oferece um único botão **Anexar arquivo**. Após selecionar PDF
 - Em PDF: separar intervalo de páginas, mesclar com outros PDFs, regravar e criar versão compactada por rasterização.
 
 A compactação forte de PDF transforma cada página em imagem: pode reduzir o tamanho, mas deixa o texto não selecionável e pode diminuir a nitidez. O PDF regravado sem rasterização mantém o texto, mas não garante redução de tamanho.
+
+## Perfis do Alfredo
+
+A tela principal apresenta três perfis sempre visíveis:
+- **Leitor:** anexa um documento, extrai o texto e lê em voz alta. Toque em um parágrafo para começar daquele ponto. Há cinco velocidades.
+- **Professor:** usa o conteúdo anexado para produzir resumo, explicar os pontos importantes e propor perguntas. As respostas são lidas em voz alta; use o microfone quando o navegador oferecer reconhecimento de fala. No Safari do iPhone, use o ditado do teclado se o reconhecimento do site não estiver disponível.
+- **Conversa:** permite perguntar sobre o documento carregado, localizar trechos e pedir os pontos principais.
+
+## Anexos e arquivos em nuvem
+
+O botão **Anexar arquivo** abre o seletor nativo do aparelho. No Windows, escolha uma pasta ou um arquivo sincronizado. No Android, escolha Arquivos, Downloads ou um provedor de nuvem disponível. No iPhone/iPad, escolha Arquivos, iCloud Drive ou outro provedor habilitado no app Arquivos. O Google Drive pode aparecer no seletor se estiver instalado e habilitado como provedor; esta versão não usa OAuth nem integra diretamente a API do Drive.
+
+Os documentos são processados no navegador. PDF digitalizado depende de OCR e do carregamento da biblioteca de reconhecimento pela internet. Arquivos grandes podem exceder a memória disponível em celulares.
