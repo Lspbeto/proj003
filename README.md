@@ -1,6 +1,6 @@
 # Alfredo — versão independente para GitHub Pages
 
-O Alfredo funciona como aplicativo estático no GitHub Pages. Não usa Render, servidor Node em produção, MongoDB, banco remoto, chave de API ou serviço pago. Conversas, preferências e rascunhos ficam no localStorage do próprio navegador; os documentos são processados no aparelho e os resultados são baixados para ele.
+O Alfredo pode abrir e executar sua interface sem Render, servidor Node, MongoDB ou notebook ligado. A hospedagem é feita pelo GitHub Pages; as ferramentas de documentos são executadas no navegador do usuário.
 
 ## Publicação
 
@@ -42,7 +42,7 @@ O Alfredo funciona como aplicativo estático no GitHub Pages. Não usa Render, s
 
 ## Armazenamento local
 
-As conversas, preferências e rascunhos usam localStorage do navegador. Não há banco de dados remoto. Isso é suficiente para uso pessoal simples, mas não sincroniza entre aparelhos e não substitui backup. Arquivos de entrada são processados no navegador e os arquivos convertidos são baixados para o aparelho.
+As conversas e rascunhos usam localStorage do navegador. Isso é suficiente para uso pessoal simples, mas não é um banco de dados com sincronização ou backup. Arquivos de entrada são processados no navegador e os arquivos convertidos são baixados para o aparelho.
 
 ## Backend antigo
 
@@ -56,26 +56,3 @@ O site é responsivo e funciona nos navegadores atuais de Windows, Android e iOS
 - iPhone/iPad: Safari atualizado; para instalar, use Compartilhar → Adicionar à Tela de Início. Downloads podem abrir uma prévia; use Compartilhar → Salvar em Arquivos.
 
 Recursos como microfone, câmera e reconhecimento de fala dependem das permissões e APIs disponíveis no navegador. No iOS, o botão de voz orienta a usar o Ditado do teclado quando o reconhecimento de fala do site não estiver disponível. Leitura em voz alta usa a voz do sistema.
-
-## Fluxo de trabalho com anexos
-
-A tela inicial oferece um único botão **Anexar arquivo**. Após selecionar PDF, DOCX, XLSX/XLS, CSV, TXT ou imagem, Alfredo identifica o tipo e apresenta as operações possíveis:
-- Ler em voz alta e resumir/explicar o conteúdo.
-- Abrir texto extraído no editor.
-- Converter formatos suportados.
-- Em PDF: separar intervalo de páginas, mesclar com outros PDFs, regravar e criar versão compactada por rasterização.
-
-A compactação forte de PDF transforma cada página em imagem: pode reduzir o tamanho, mas deixa o texto não selecionável e pode diminuir a nitidez. O PDF regravado sem rasterização mantém o texto, mas não garante redução de tamanho.
-
-## Perfis do Alfredo
-
-A tela principal apresenta três perfis sempre visíveis:
-- **Leitor:** anexa um documento, extrai o texto e lê em voz alta. Toque em um parágrafo para começar daquele ponto. Há cinco velocidades.
-- **Professor:** usa o conteúdo anexado para produzir resumo, explicar os pontos importantes e propor perguntas. As respostas são lidas em voz alta; use o microfone quando o navegador oferecer reconhecimento de fala. No Safari do iPhone, use o ditado do teclado se o reconhecimento do site não estiver disponível.
-- **Conversa:** permite perguntar sobre o documento carregado, localizar trechos e pedir os pontos principais.
-
-## Anexos e arquivos em nuvem
-
-O botão **Anexar arquivo** abre o seletor nativo do aparelho. No Windows, escolha uma pasta ou um arquivo sincronizado. No Android, escolha Arquivos, Downloads ou um provedor de nuvem disponível. No iPhone/iPad, escolha Arquivos, iCloud Drive ou outro provedor habilitado no app Arquivos. O Google Drive pode aparecer no seletor se estiver instalado e habilitado como provedor; esta versão não usa OAuth nem integra diretamente a API do Drive.
-
-Os documentos são processados no navegador. PDF digitalizado depende de OCR e do carregamento da biblioteca de reconhecimento pela internet. Arquivos grandes podem exceder a memória disponível em celulares.
