@@ -1,6 +1,6 @@
 # Alfredo — versão independente para GitHub Pages
 
-O Alfredo pode abrir e executar sua interface sem Render, servidor Node, MongoDB ou notebook ligado. A hospedagem é feita pelo GitHub Pages; as ferramentas de documentos são executadas no navegador do usuário.
+O Alfredo funciona como aplicativo estático no GitHub Pages. Não usa Render, servidor Node em produção, MongoDB, banco remoto, chave de API ou serviço pago. Conversas, preferências e rascunhos ficam no localStorage do próprio navegador; os documentos são processados no aparelho e os resultados são baixados para ele.
 
 ## Publicação
 
@@ -42,7 +42,7 @@ O Alfredo pode abrir e executar sua interface sem Render, servidor Node, MongoDB
 
 ## Armazenamento local
 
-As conversas e rascunhos usam localStorage do navegador. Isso é suficiente para uso pessoal simples, mas não é um banco de dados com sincronização ou backup. Arquivos de entrada são processados no navegador e os arquivos convertidos são baixados para o aparelho.
+As conversas, preferências e rascunhos usam localStorage do navegador. Não há banco de dados remoto. Isso é suficiente para uso pessoal simples, mas não sincroniza entre aparelhos e não substitui backup. Arquivos de entrada são processados no navegador e os arquivos convertidos são baixados para o aparelho.
 
 ## Backend antigo
 
