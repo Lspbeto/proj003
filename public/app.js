@@ -160,7 +160,7 @@ async function sendMessage(text){
     if(!state.documentText){addMessage("assistant","No modo Professor, abra um PDF ou cole um texto. Depois posso resumir, explicar e fazer perguntas.");return;}
     if(state.professorQuestion && /^(proxima pergunta|outra pergunta|pergunta seguinte)$/.test(lower)){state.professorQuestion=null;}
     else if(state.professorQuestion){const expected=normalize(state.professorQuestion);const words=normalize(content).split(/[\s]+/).filter(w=>w.length>3);const hits=words.filter(w=>expected.includes(w));state.professorQuestion=null;addMessage("assistant",hits.length>2?"Boa resposta! Você identificou ideias do texto. Tente explicar também por que são importantes. Escreva próxima pergunta para continuar.":"Vamos melhorar sua resposta. Volte ao trecho e explique a ideia central com suas palavras. Você pode escrever explicar para rever o conteúdo.");return;}
-    if(/resumo|resumir|resuma|síntese/i.test(content)){addMessage("assistant",summarizeDocument());return;}
+    if(/resumo|resumir|resuma|síntese|pontos? fortes?|pontos? principais|ideias? centrais|analis(e|ar|a)/i.test(content)){addMessage("assistant","RESUMO E ANÁLISE DO MATERIAL\n\n"+summarizeDocument()+"\n\nPONTOS IMPORTANTES\nOs trechos selecionados acima são os que mais concentram termos e ideias recorrentes no documento. Confira cada ponto no contexto original e peça que eu explique qualquer parte.");return;}
     if(/pergunta|perguntas|quiz|exercício|próxima/i.test(content)){const ps=state.documentText.split(/\n+/).map(x=>x.trim()).filter(x=>x.length>90);if(!ps.length){addMessage("assistant","Não encontrei texto suficiente para criar uma pergunta.");return;}const part=ps[state.quiz++%ps.length];state.professorQuestion=part;addMessage("assistant","Pergunta: qual é a ideia mais importante deste trecho? Explique com suas palavras.\n\nTrecho para estudar:\n"+part.slice(0,1200));return;}
     const hits=findRelevant(content);const source=hits.length?hits.map(x=>x.chunk.trim()).join("\n\n"):summarizeDocument();addMessage("assistant","Vamos estudar por partes.\n\nIdeia principal:\n"+source.slice(0,1800)+"\n\nExplicação simples: observe os conceitos centrais e como eles se relacionam. Se uma palavra ou parte ficou difícil, pergunte sobre ela.\n\nPara praticar, escreva: próxima pergunta.");return;
   }
@@ -171,7 +171,7 @@ async function sendMessage(text){
   }
   if(/^(https?:\/\/)/i.test(content)){window.open(content,"_blank","noopener");addMessage("assistant","Abri o endereço em outra aba. Se quiser que eu examine o conteúdo, copie o texto da página e cole aqui.");return;}
   if(state.documentText){
-    if(/\b(resumo|resumir|resuma|sintese|sintetize)\b/.test(lower)){addMessage("assistant",summarizeDocument());return;}
+    if(/\b(resumo|resumir|resuma|sintese|sintetize|pontos? fortes?|pontos? principais|ideias? centrais|analisar|analise)\b/.test(lower)){addMessage("assistant","RESUMO E PRINCIPAIS PONTOS\n\n"+summarizeDocument());return;}
     if(/\b(quiz|exercicio|exercicios|questoes|perguntas|estudar|estudo)\b/.test(lower)){
       const hits=findRelevant("conceito objetivo definição importância processo");const base=hits.length?hits[0].chunk:state.documentText.slice(0,900);
       addMessage("assistant","Vamos estudar com o documento aberto. Leia este trecho:\n\n"+base+"\n\nPergunta: explique com suas palavras qual é a ideia principal desse trecho. Escreva sua resposta e eu ajudo a comparar com o texto.");return;
