@@ -185,13 +185,8 @@ body[data-mode="reading"] .reader-text{
 .mode-tabs::-webkit-scrollbar{height:5px}
 .mode-tabs::-webkit-scrollbar-thumb{background:#b8c8dc;border-radius:8px}
 
-/* Ferramentas de manipulação só aparecem depois que um PDF é carregado. */
-#pasteTextBtn,#openDocumentTools,.pdf-only-action{display:none!important}
-body.pdf-loaded #pasteTextBtn,
-body.pdf-loaded #openDocumentTools,
-body.pdf-loaded .pdf-only-action{display:flex!important}
-body.pdf-loaded #pasteTextBtn,
-body.pdf-loaded #openDocumentTools{align-items:center;justify-content:center}
+/* Ações principais sempre disponíveis, mesmo antes de anexar documentos. */
+#pasteTextBtn,#openDocumentTools,.pdf-only-action{display:flex;align-items:center;justify-content:center}
 .reader-head{align-items:center;gap:8px;flex-wrap:wrap}
 .reader-head #pageInfo{margin-left:auto}
 .reader-head .pdf-only-action{flex-shrink:0}
@@ -271,4 +266,17 @@ body.pdf-loaded .pdf-tools-hint{display:none}
 .file-extra input[type=number],.file-extra select{padding:9px;border:1px solid #cbd7e6;border-radius:8px;background:white}
 .file-extra .inline-fields{display:flex;gap:8px}.file-extra .inline-fields label{flex:1}
 @media(max-width:430px){.file-action-grid{grid-template-columns:1fr}.file-action-grid button{min-height:44px}}
-body:not(.pdf-loaded) .file-action-grid .pdf-action{opacity:.45}
+
+
+/* Revisão geral: seletor de arquivo confiável e perfis sempre visíveis */
+.profile-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow:visible!important}
+.profile-tabs .profile-button{min-width:0!important;flex:1 1 auto!important;white-space:normal;font-size:13px;padding:12px 6px!important}
+.profile-button.active{background:#e7f0fc!important;border-color:#79a1d0!important;color:#173f70!important;font-weight:800}
+.file-picker-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important}
+.attach-main{width:100%;min-height:52px!important;font-size:16px!important}
+.file-source-hint{font-size:11px;color:#64748b;line-height:1.45;margin:3px 0 8px}
+.reader-text{font-size:clamp(20px,2.2vw,26px)!important;line-height:1.85!important;letter-spacing:.01em}
+body[data-mode="reading"] .reader-text{font-size:clamp(21px,2.4vw,28px)!important;line-height:1.9!important}
+.reader-paragraph{padding:8px 9px!important;border-radius:8px}
+.reader-paragraph.reading-start{background:#e8f1ff!important;border-left:4px solid #1e5da5!important}
+@media(max-width:430px){.profile-tabs .profile-button{font-size:12px!important;min-height:48px}.reader-text{font-size:21px!important}body[data-mode="reading"] .reader-text{font-size:22px!important}}
