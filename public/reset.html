@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#15233b">
+<title>Recuperar Alfredo</title>
+<style>
+body{font:16px system-ui,sans-serif;background:#f3f6fb;color:#18243a;margin:0;padding:24px;display:grid;min-height:90vh;place-items:center}
+main{max-width:560px;background:white;padding:24px;border-radius:16px;box-shadow:0 8px 30px #17243a18}
+h1{margin-top:0}button,a{display:inline-block;background:#174d91;color:white;border:0;border-radius:9px;padding:13px 18px;font-weight:700;text-decoration:none;margin-top:12px}
+#status{white-space:pre-wrap;line-height:1.6;color:#315d91}
+small{color:#5b6678}
+</style>
+</head>
+<body>
+<main>
+<h1>Recuperar o Alfredo</h1>
+<p>Esta página remove arquivos e rascunhos antigos guardados pelo Alfredo neste navegador e limpa o cache antigo do aplicativo. Ela não apaga suas conversas salvas.</p>
+<p><strong>Atenção:</strong> a limpeza pode remover rascunhos do editor e dados locais de documentos. Os arquivos originais do celular ou computador não serão apagados.</p>
+<button id="clean" type="button">Limpar dados antigos e corrigir</button>
+<p id="status" role="status">Toque no botão para iniciar a limpeza.</p>
+<a id="open" href="./?atualizar=20261202" hidden>Abrir Alfredo atualizado</a>
+</main>
+<script>
+const status=document.getElementById("status");
+document.getElementById("clean").addEventListener("click",async()=>{
+ const notes=[];
+ try{
+  for(const key of Object.keys(localStorage)){
+   if(/document|arquivo|file|pdf|editor-draft/i.test(key)){localStorage.removeItem(key);notes.push("Removido dado local: "+key);}
+  }
+  for(const key of Object.keys(sessionStorage)){
+   if(/document|arquivo|file|pdf|editor-draft/i.test(key))sessionStorage.removeItem(key);
+  }
+ }catch(e){notes.push("Não foi possível limpar todo o armazenamento local: "+e.message);}
+ try{
+  if(indexedDB.databases){
+   const dbs=await indexedDB.databases();
+   await Promise.all(dbs.filter(db=>/alfredo|document|arquivo|pdf|file/i.test(db.name||"")).map(db=>new Promise(resolve=>{
+    const req=indexedDB.deleteDatabase(db.name);req.onsuccess=req.onerror=req.onblocked=()=>resolve();
+   })));
+   notes.push("Verificação dos bancos locais concluída.");
+  }
+ }catch(e){notes.push("Não foi possível limpar um banco local: "+e.message);}
+ try{
+  if("caches"in window){
+   const keys=await caches.keys();
+   await Promise.all(keys.filter(k=>/alfredo/i.test(k)).map(k=>caches.delete(k)));
+   notes.push("Cache antigo do Alfredo removido.");
+  }
+ }catch(e){notes.push("Não foi possível limpar o cache: "+e.message);}
+ try{
+  if("serviceWorker"in navigator){
+   const regs=await navigator.serviceWorker.getRegistrations();
+   const ours=regs.filter(r=>(r.scope||"").includes("/proj003/"));
+   await Promise.all(ours.map(r=>r.unregister()));
+   notes.push("Versão antiga do service worker desativada.");
+  }
+ }catch(e){notes.push("Não foi possível desativar o cache offline: "+e.message);}
+ status.textContent="Limpeza concluída.\n"+notes.join("\n")+"\n\nAgora abra o Alfredo atualizado.";
+ document.getElementById("open").hidden=false;
+});
+</script>
+</body>
+</html>
