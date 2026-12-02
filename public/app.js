@@ -69,14 +69,12 @@ window.alfredoSetMode=setMode;
 function showDocument(name,text,isPdf=false){
   state.documentText=text;state.readingText=text;
   document.body.classList.toggle("pdf-loaded",Boolean(isPdf));
-  try{localStorage.setItem("alfredo-last-document-is-pdf",isPdf?"1":"0");}catch(_){}
   $("documentName").textContent=name;
   $("documentInfo").textContent=text.length.toLocaleString("pt-BR")+" caracteres extraídos. Processamento local no navegador.";
   $("documentPanel").classList.remove("hidden");$("reader").classList.remove("hidden");
   $("readerText").textContent=text.slice(0,50000);
   $("pageInfo").textContent=text.length>50000?"Prévia dos primeiros 50 mil caracteres":"Texto extraído";
   addMessage("assistant","Documento carregado! Agora posso localizar partes do texto, montar um resumo inicial, responder com trechos encontrados e ajudar com perguntas de estudo. Para ouvir, use “Ler em voz alta”.");
-  try{localStorage.setItem("alfredo-last-document-text",text);localStorage.setItem("alfredo-last-document-name",name);}catch(_){}
 }
 window.alfredoLoadText=(text,name="Texto editado")=>showDocument(name,text);
 function normalize(s){return s.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ");}
