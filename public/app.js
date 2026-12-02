@@ -1,3 +1,21 @@
+// Limpeza de migração: descarta qualquer documento/arquivo persistido por versões antigas.
+(function clearLegacyDocuments(){
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (/document|arquivo|file|pdf|editor-draft/i.test(key)) localStorage.removeItem(key);
+    }
+  } catch (_) {}
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (/document|arquivo|file|pdf|editor-draft/i.test(key)) sessionStorage.removeItem(key);
+    }
+  } catch (_) {}
+  try {
+    if (indexedDB.databases) indexedDB.databases().then(list => list
+      .filter(db => /alfredo|document|arquivo|pdf|file/i.test(db.name || ""))
+      .forEach(db => indexedDB.deleteDatabase(db.name)));
+  } catch (_) {}
+})();
 const $ = id => document.getElementById(id);
 const state = { mode:"reading", documentText:"", readingText:"", messages:[], quiz:0, professorQuestion:null };
 const HISTORY_KEY="alfredo-chat-v2";
@@ -310,7 +328,7 @@ restoreHistory();setMode("reading");
   // Remove dados legados que podiam reabrir escada.pdf e consumir a memória local.
   try{localStorage.removeItem("alfredo-last-document-text");localStorage.removeItem("alfredo-last-document-name");localStorage.removeItem("alfredo-last-document-is-pdf");localStorage.removeItem("alfredo-editor-draft");}catch(_){}
   state.documentText="";state.readingText="";$("documentPanel").classList.add("hidden");$("reader").classList.add("hidden");document.body.classList.remove("pdf-loaded");
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 
 
 
