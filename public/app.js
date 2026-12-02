@@ -306,7 +306,10 @@ if(Recognition){const recognition=new Recognition();recognition.lang="pt-BR";rec
 else $("micButton").addEventListener("click",()=>{addMessage("assistant","Este navegador não oferece reconhecimento de voz integrado ao site. No iPhone e iPad, toque no campo de mensagem e use o microfone do teclado (Ditado). No Windows ou Android, você também pode usar o ditado do teclado ou do sistema.");$("messageInput").focus();});
 $("statusText").textContent="Modo independente • dados locais";document.querySelector(".status").classList.add("online");
 restoreHistory();setMode("reading");
-try{const savedText=localStorage.getItem("alfredo-last-document-text"),savedName=localStorage.getItem("alfredo-last-document-name");if(savedText){state.documentText=savedText;state.readingText=savedText;document.body.classList.toggle("pdf-loaded",localStorage.getItem("alfredo-last-document-is-pdf")==="1");$("documentName").textContent=savedName||"Documento anterior";$("documentInfo").textContent=savedText.length.toLocaleString("pt-BR")+" caracteres recuperados do armazenamento deste navegador.";$("documentPanel").classList.remove("hidden");$("reader").classList.remove("hidden");$("readerText").textContent=savedText.slice(0,50000);$("pageInfo").textContent="Documento recuperado";}}catch(_){}
+  // Segurança: não recuperar automaticamente arquivos de sessões anteriores.
+  // Remove dados legados que podiam reabrir escada.pdf e consumir a memória local.
+  try{localStorage.removeItem("alfredo-last-document-text");localStorage.removeItem("alfredo-last-document-name");localStorage.removeItem("alfredo-last-document-is-pdf");localStorage.removeItem("alfredo-editor-draft");}catch(_){}
+  state.documentText="";state.readingText="";$("documentPanel").classList.add("hidden");$("reader").classList.add("hidden");document.body.classList.remove("pdf-loaded");
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 
